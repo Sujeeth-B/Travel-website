@@ -80,8 +80,25 @@ setInterval(() => {
   }
 }, 8000);
 
-function showBookingConfirmation(email) {
+async function showBookingConfirmation(email) {
   const currentWonder = wondersData[currentIndex];
+
+  try {
+    const response = await fetch('/api/book-slot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email,
+        landmark: `${currentWonder.name}, ${currentWonder.location}`
+      })
+    });
+    const data = await response.json();
+    if (data.ticket && data.ticket.ticketId) {
+      const ticketRow = document.querySelector('.ticket-row:first-child strong');
+      if (ticketRow) ticketRow.textContent = `Wanderlust ${data.ticket.ticketId}`;
+    }
+  } catch (err) {}
+
   if (confirmedEmailDisplay) confirmedEmailDisplay.textContent = email;
   if (ticketWonderName) ticketWonderName.textContent = `${currentWonder.name} Flight Tour`;
   if (confirmationModal) confirmationModal.classList.remove('hidden');
